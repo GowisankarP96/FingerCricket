@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finger Cricket - IPL Edition</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-color: #ffffff;
+            --accent-color: #ffd700;
+            --danger-color: #ff4757;
+        }
+
+        
+        .game-logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .game-logo-icon {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+            animation: floatLogo 3s ease-in-out infinite;
+        }
+
+        .game-logo-text {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(to bottom, #fff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+            position: relative;
+        }
+
+        .game-logo-text span {
+            color: #fff;
+            -webkit-text-fill-color: #fff;
+            font-size: 1.2rem;
+            display: block;
+            letter-spacing: 5px;
+            margin-top: -5px;
+            text-align: center;
+            opacity: 0.9;
+        }
+
+        @keyframes floatLogo {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-5deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(5deg);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.5)),
+                url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: background 1s ease;
+        }
+
+        body.game-active {
+
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4)),
+                url('https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+
+        #wicketOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(200, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: bgFlash 0.5s infinite alternate;
+        }
+
+        @keyframes bgFlash {
+            from {
+                background: rgba(200, 0, 0, 0.8);
+            }
+
+            to {
+                background: rgba(100, 0, 0, 0.9);
+            }
+        }
+
+        .wicket-text {
+            font-size: 8rem;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 0 0 50px black;
+            animation: zoomIn 0.3s ease-out;
+            border: 10px solid white;
+            padding: 20px 60px;
+            background: black;
+            transform: rotate(-5deg);
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0) rotate(-45deg);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1) rotate(-5deg);
+                opacity: 1;
+            }
+        }
+
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            position: relative;
+            min-height: 600px;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* NEW LOGO STYLES */
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 2rem;
+        }
+
+        .team-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .team-card:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .team-logo {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 8px;
+            object-fit: cover;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid white;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .team-card:hover .team-logo {
+            transform: scale(1.1);
+        }
+
+        .team-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .match-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 20px;
+            border-radius: 50px;
+        }
+
+        .team-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .team-badge img,
+        .team-badge .mini-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .status-badge {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 1rem;
+        }
+
+        .score-box {
+            text-align: center;
+            flex: 1;
+        }
+
+        .score-box h3 {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .score-box .score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 2rem;
+            min-height: 120px;
+        }
+
+        .hand-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .btn-hand {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px;
+            font-size: 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-hand:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: rgba(20, 20, 20, 0.95);
+            color: #fff;
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            animation: slideUp 0.4s ease-out;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .modal-content.victory {
+            border-color: #4cd137;
+            box-shadow: 0 0 40px rgba(76, 209, 55, 0.3), inset 0 0 20px rgba(76, 209, 55, 0.1);
+            background: linear-gradient(145deg, rgba(20, 20, 20, 0.95), rgba(76, 209, 55, 0.1));
+        }
+
+        .modal-content.defeat {
+            border-color: #ff4757;
+            box-shadow: 0 0 40px rgba(255, 71, 87, 0.3), inset 0 0 20px rgba(255, 71, 87, 0.1);
+            background: linear-gradient(145deg, rgba(20, 20, 20, 0.95), rgba(255, 71, 87, 0.1));
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+        }
+
+        .modal h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+
+        .out-anim {
+            animation: shake 0.5s both;
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        @keyframes shake {
+
+            10%,
+            90% {
+                transform: translate3d(-1px, 0, 0);
+            }
+
+            30%,
+            50%,
+            70% {
+                transform: translate3d(-4px, 0, 0);
+            }
+
+            40%,
+            60% {
+                transform: translate3d(4px, 0, 0);
+            }
+        }
+
+        .csk {
+            background: #F9CD05;
+            color: #000;
+
+        }
+
+        .mi {
+            background: #004BA0;
+            color: #fff;
+        }
+
+        .rcb {
+            background: #EC1C24;
+            color: #fff;
+        }
+
+        .kkr {
+            background: #3A225D;
+            color: #fff;
+        }
+
+        .srh {
+            background: #F7A721;
+            color: #000;
+        }
+
+        .dc {
+            background: #00008B;
+            color: #fff;
+        }
+
+
+        .rr {
+            background: #EA1A85;
+            color: #fff;
+        }
+
+        .pbks {
+            background: #D71920;
+            color: #fff;
+        }
+
+        .lsg {
+            background: #005DA0;
+            color: #fff;
+        }
+
+
+        .gt {
+            background: #1B2133;
+            color: #fff;
+        }
+
+        .toss-container {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .coin-stage {
+            perspective: 1000px;
+            width: 150px;
+            height: 150px;
+            margin: 2rem auto;
+            position: relative;
+        }
+
+        .coin {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            transition: transform 3s ease-out;
+            cursor: pointer;
+        }
+
+        .coin-side {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: absolute;
+            backface-visibility: hidden;
+            background-size: cover;
+            background-position: center;
+
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .heads {
+            background-image: url('assets/coin_heads.png');
+            border: none;
+            background-color: transparent;
+        }
+
+        .tails {
+            background-image: url('assets/coin_tails.png');
+            transform: rotateY(180deg);
+            border: none;
+            background-color: transparent;
+        }
+
+        .choice-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            margin: 10px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .choice-btn img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+
+        .choice-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .choice-btn.selected {
+            background: var(--accent-color);
+            color: #333;
+            border-color: var(--accent-color);
+        }
+
+        .decision-area {
+            display: none;
+            margin-top: 2rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .toss-message {
+            margin: 1.5rem auto;
+            padding: 1rem 2rem;
+            min-height: 1.5rem;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .status-pop {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+
+        .flipping {
+            animation: flip 1s infinite linear;
+        }
+
+        @keyframes flip {
+            from {
+                transform: rotateY(20);
+            }
+
+            to {
+                transform: rotateY(360deg);
+            }
+        }
+
+        .team-card.selected-player {
+            border: 3px solid #4cd137;
+            background: rgba(76, 209, 55, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(76, 209, 55, 0.4);
+        }
+
+        .team-card.highlight-cpu {
+            border: 3px solid var(--accent-color);
+            background: rgba(255, 215, 0, 0.2);
+            transform: scale(1.05);
+        }
+
+        .team-card.selected-cpu {
+            border: 3px solid #ff4757;
+            background: rgba(255, 71, 87, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.4);
+        }
+
+        .team-card.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            filter: grayscale(0.5);
+        }
+
+        .faceoff-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .faceoff-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 180px;
+            height: 220px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .faceoff-logo {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            border: 4px solid white;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
+        }
+
+        .faceoff-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .vs-badge {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--accent-color);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            to {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div id="teamSelectView" class="view active">
+            <header>
+                <div class="game-logo-container">
+                    <img src="assets/icon_bat.png" class="game-logo-icon" style="transform: scaleX(-1);">
+                    <div class="game-logo-text">
+                        Finger Cricket
+                        <span>IPL EDITION</span>
+                    </div>
+                    <img src="assets/icon_ball.png" class="game-logo-icon" style="animation-delay: 1.5s;">
+                </div>
+                <p>Choose your Franchise</p>
+            </header>
+            <div class="team-grid" id="teamGrid">
+            </div>
+        </div>
+
+        <div id="faceoffView" class="view">
+            <header>
+                <h1>Opponent Selection</h1>
+                <p id="faceoffStatus">Searching for opponent...</p>
+            </header>
+
+            <div class="faceoff-container">
+
+                <div class="faceoff-card" id="playerFaceoffCard">
+                    <img id="playerFaceoffLogo" class="faceoff-logo" src="" alt="Player">
+                    <div id="playerFaceoffName" class="faceoff-name">YOU</div>
+                </div>
+
+
+                <div class="vs-badge">VS</div>
+
+
+                <div class="faceoff-card" id="cpuFaceoffCard">
+                    <img id="cpuFaceoffLogo" class="faceoff-logo" src="assets/icon_ball.png" alt="CPU">
+                    <div id="cpuFaceoffName" class="faceoff-name">???</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tossView" class="view">
+            <header>
+                <h1>Coin Toss</h1>
+                <p>Heads or Tails?</p>
+            </header>
+
+            <div class="toss-container">
+                <div class="coin-stage">
+                    <div class="coin" id="coin">
+                        <div class="coin-side heads"></div>
+                        <div class="coin-side tails"></div>
+                    </div>
+                </div>
+
+                <div id="coinControls">
+                    <button class="choice-btn" onclick="flipCoin('HEADS')">Heads</button>
+                    <button class="choice-btn" onclick="flipCoin('TAILS')">Tails</button>
+                </div>
+
+                <div class="decision-area" id="decisionArea">
+                    <div id="tossResultMsg" class="toss-message">You Won the Toss!</div>
+                    <div class="decision-buttons">
+                        <button class="choice-btn" onclick="setDecision('BAT')">
+                            <img src="assets/icon_bat.png" alt="Bat"> Batting
+                        </button>
+                        <button class="choice-btn" onclick="setDecision('BOWL')">
+                            <img src="assets/icon_ball.png" alt="Bowl"> Bowling
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameView" class="view">
+            <header>
+                <div class="game-logo-container" style="transform: scale(0.8); margin-bottom: 0;">
+                    <div class="game-logo-text">
+                        Hand Cricket
+                    </div>
+                </div>
+                <div class="match-info">
+                    <div class="team-badge" id="p1Badge">
+                        <img class="mini-logo" id="p1Logo" alt="P1">
+                        <span id="p1Name">YOU</span>
+                    </div>
+                    <div class="status-badge">VS</div>
+                    <div class="team-badge" id="cpuBadge">
+                        <span id="cpuName">CPU</span>
+                        <img class="mini-logo" id="cpuLogo" alt="CPU">
+                    </div>
+                </div>
+                <div class="status-badge" id="gameStatus">Batting 1st Innings</div>
+            </header>
+
+            <div class="scoreboard">
+                <div class="score-box">
+                    <h3 id="scoreP1Label">CSK</h3>
+                    <div class="score" id="playerScore">0</div>
+                </div>
+                <div class="score-box" id="targetBox" style="opacity: 0.5;">
+                    <h3>Target</h3>
+                    <div class="score" id="targetScore">-</div>
+                </div>
+                <div class="score-box">
+                    <h3 id="scoreCpuLabel">MI</h3>
+                    <div class="score" id="computerScore">0</div>
+                </div>
+            </div>
+
+            <div class="game-area">
+                <div class="hand-display">
+                    <div class="hand-circle" id="playerHand">-</div>
+                </div>
+                <div class="hand-display">
+                    <div class="hand-circle" id="computerHand">-</div>
+                </div>
+            </div>
+
+            <div class="commentary" id="commentary" style="text-align:center; margin-bottom:15px; font-weight:bold;">
+                Pick a number to start!</div>
+
+            <div class="controls">
+                <button class="btn-hand" onclick="playTurn(1)">1</button>
+                <button class="btn-hand" onclick="playTurn(2)">2</button>
+                <button class="btn-hand" onclick="playTurn(3)">3</button>
+                <button class="btn-hand" onclick="playTurn(4)">4</button>
+                <button class="btn-hand" onclick="playTurn(5)">5</button>
+                <button class="btn-hand" onclick="playTurn(6)">6</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Game Over!</h2>
+            <p id="modalMessage">Result here.</p>
+            <button class="btn-restart" onclick="location.reload()">New Match</button>
+        </div>
+    </div>
+
+    <div id="wicketOverlay">
+        <div class="wicket-text">OUT!</div>
+    </div>
+
+    <script>
+
+        const teams = [{
+            id: 'csk', name: 'CSK', color: '#F9CD05', text: '#000', img: './assets/CSK.png'
+        },
+        {
+            id: 'mi', name: 'MI', color: '#004BA0', text: '#fff', img: './assets/MUMBAI.png'
+        },
+        {
+            id: 'rcb', name: 'RCB', color: '#EC1C24', text: '#fff', img: './assets/RCB.jpg',
+        },
+        {
+            id: 'kkr', name: 'KKR', color: '#3A225D', text: '#fff', img: './assets/KKR.jpg'
+        },
+        {
+            id: 'srh', name: 'SRH', color: '#F7A721', text: '#000', img: './assets/SUNRISE.jpg'
+        },
+        {
+            id: 'dc', name: 'DC', color: '#00008B', text: '#fff', img: './assets/DELHI.jpg'
+        },
+        {
+            id: 'rr', name: 'RR', color: '#EA1A85', text: '#fff', img: './assets/RR.png'
+        },
+        {
+            id: 'pbks', name: 'PBKS', color: '#D71920', text: '#fff', img: './assets/PUNJAB.jpg'
+        },
+        {
+            id: 'lsg', name: 'LSG', color: '#005DA0', text: '#fff', img: './assets/LSG.jpg'
+        },
+        {
+            id: 'gt', name: 'GT', color: '#1B2133', text: '#fff', img: './assets/GUJARAT.avif'
+        }
+        ];
+
+        let playerTeam = null;
+        let cpuTeam = null;
+        let playerScore = 0;
+        let computerScore = 0;
+        let target = null;
+        let isPlayerBatting = true;
+        let isSecondInnings = false;
+        let isGameOver = false;
+        let isTossDone = false;
+
+
+        const teamGrid = document.getElementById('teamGrid');
+        const playerHandEl = document.getElementById('playerHand');
+        const computerHandEl = document.getElementById('computerHand');
+        const playerScoreEl = document.getElementById('playerScore');
+        const computerScoreEl = document.getElementById('computerScore');
+        const commentaryEl = document.getElementById('commentary');
+        const modal = document.getElementById('gameOverModal');
+
+        teams.forEach(team => {
+            const card = document.createElement('div');
+            card.className = 'team-card';
+            card.onclick = () => selectTeam(team);
+
+            const logo = document.createElement('img');
+            logo.className = 'team-logo';
+            logo.src = team.img;
+            logo.alt = team.name;
+
+            const name = document.createElement('div');
+            name.className = 'team-name';
+            name.innerText = team.name;
+
+            card.appendChild(logo);
+            card.appendChild(name);
+            teamGrid.appendChild(card);
+        });
+
+        function selectTeam(selected) {
+            if (playerTeam) return;
+
+            playerTeam = selected;
+
+
+            document.getElementById('teamSelectView').classList.remove('active');
+            document.getElementById('faceoffView').classList.add('active');
+
+
+            document.getElementById('playerFaceoffLogo').src = selected.img;
+            document.getElementById('playerFaceoffName').innerText = selected.name;
+            document.getElementById('playerFaceoffCard').style.borderColor = selected.color;
+
+            let available = teams.filter(t => t.id !== selected.id);
+            cpuTeam = available[Math.floor(Math.random() * available.length)];
+
+            runFaceoffAnimation(available);
+        }
+
+        function runFaceoffAnimation(availableTeams) {
+            const cpuCard = document.getElementById('cpuFaceoffCard');
+            const cpuLogo = document.getElementById('cpuFaceoffLogo');
+            const cpuName = document.getElementById('cpuFaceoffName');
+            const statusText = document.getElementById('faceoffStatus');
+
+            let count = 0;
+            const maxRotations = 30;
+
+            const interval = setInterval(() => {
+                const randomTeam = availableTeams[Math.floor(Math.random() * availableTeams.length)];
+
+                cpuLogo.src = randomTeam.img;
+                cpuName.innerText = randomTeam.name;
+                cpuCard.style.borderColor = randomTeam.color;
+
+                count++;
+                if (count >= maxRotations) {
+                    clearInterval(interval);
+                    finalizeCpuSelection();
+                }
+            }, 100);
+
+            function finalizeCpuSelection() {
+                cpuLogo.src = cpuTeam.img;
+                cpuName.innerText = cpuTeam.name;
+                cpuCard.style.borderColor = cpuTeam.color;
+                cpuCard.style.boxShadow = `0 0 20px ${cpuTeam.color}`;
+
+                statusText.innerText = "Team Found!";
+                statusText.className = "status-pop"; // Add animation class
+                statusText.style.color = "#4cd137";
+                statusText.style.fontWeight = "bold";
+                statusText.style.fontSize = "1.2rem";
+                statusText.style.textShadow = "0 0 10px rgba(76, 209, 55, 0.5)";
+
+                setTimeout(() => {
+                    document.getElementById('faceoffView').classList.remove('active');
+                    startToss();
+                }, 2000);
+            }
+        }
+
+        function startToss() {
+            document.getElementById('teamSelectView').classList.remove('active');
+            document.getElementById('tossView').classList.add('active');
+        }
+
+        function flipCoin(playerChoice) {
+            const coin = document.getElementById('coin');
+            const resultMsg = document.getElementById('tossResultMsg');
+            const decisionArea = document.getElementById('decisionArea');
+            const coinControls = document.getElementById('coinControls');
+
+            coinControls.style.pointerEvents = 'none';
+            coinControls.style.opacity = '0.5';
+
+
+            coin.classList.add('flipping');
+
+            setTimeout(() => {
+                coin.classList.remove('flipping');
+                const outcomes = ['HEADS', 'TAILS'];
+                const tossResult = outcomes[Math.floor(Math.random() * outcomes.length)];
+
+                if (tossResult === 'TAILS') {
+                    coin.style.transform = 'rotateY(180deg)';
+                } else {
+                    coin.style.transform = 'rotateY(0deg)';
+                }
+
+                if (playerChoice === tossResult) {
+                    resultMsg.textContent = "You Won the Toss!";
+                    resultMsg.style.borderColor = "#4cd137";
+                    resultMsg.style.background = "rgba(76, 209, 55, 0.2)";
+                    resultMsg.style.color = "#4cd137";
+                    resultMsg.style.boxShadow = "0 0 20px rgba(76, 209, 55, 0.3)";
+
+                    decisionArea.style.display = 'block';
+                } else {
+                    resultMsg.textContent = "You Lost the Toss";
+                    resultMsg.style.borderColor = "#ff4757";
+                    resultMsg.style.background = "rgba(255, 71, 87, 0.2)";
+                    resultMsg.style.color = "#ff4757";
+                    resultMsg.style.boxShadow = "0 0 20px rgba(255, 71, 87, 0.3)";
+
+                    decisionArea.style.display = 'block';
+                    document.querySelector('.decision-buttons').style.display = 'none';
+                    setTimeout(() => {
+                        const cpuDecision = Math.random() > 0.5 ? 'BAT' : 'BOWL';
+                        resultMsg.innerText += `\n${cpuTeam.name} chose to ${cpuDecision === 'BAT' ? 'Bat' : 'Bowl'} first.`;
+
+                        // Wait for 3 seconds so user can read the message
+                        setTimeout(() => {
+                            if (cpuDecision === 'BAT') {
+                                startGame(false);
+                            } else {
+                                startGame(true);
+                            }
+                        }, 3000);
+                    }, 2000);
+                }
+            }, 2000);
+        }
+
+        function setDecision(choice) {
+            if (choice === 'BAT') {
+                startGame(true);
+            } else {
+                startGame(false);
+            }
+        }
+
+        function startGame(playerBattingFirst) {
+            isPlayerBatting = playerBattingFirst;
+
+            document.getElementById('tossView').classList.remove('active');
+            document.getElementById('gameView').classList.add('active');
+
+            document.body.classList.add('game-active');
+
+            document.getElementById('p1Name').innerText = playerTeam.name;
+            document.getElementById('cpuName').innerText = cpuTeam.name;
+
+            document.getElementById('scoreP1Label').innerText = playerTeam.name;
+            document.getElementById('scoreCpuLabel').innerText = cpuTeam.name;
+            const p1Logo = document.getElementById('p1Logo');
+            p1Logo.src = playerTeam.img;
+
+            const cpuLogo = document.getElementById('cpuLogo');
+            cpuLogo.src = cpuTeam.img;
+
+            updateStatus();
+        }
+
+        function updateStatus() {
+            const statusEl = document.getElementById('gameStatus');
+            if (isSecondInnings) {
+                const chasingTeam = isPlayerBatting ? playerTeam.name : cpuTeam.name;
+                statusEl.textContent = `${chasingTeam} Chasing ${target}`;
+            } else {
+                const battingTeam = isPlayerBatting ? playerTeam.name : cpuTeam.name;
+                statusEl.textContent = `${battingTeam} Batting 1st Innings`;
+            }
+        }
+
+        function playTurn(playerVal) {
+            if (isGameOver) return;
+
+            const computerVal = Math.floor(Math.random() * 6) + 1;
+
+            updateHandUI(playerHandEl, playerVal, playerTeam);
+            updateHandUI(computerHandEl, computerVal, cpuTeam);
+
+            if (playerVal === computerVal) {
+                handleWicket(playerVal);
+            } else {
+                handleScore(playerVal, computerVal);
+            }
+        }
+
+        function updateHandUI(element, value, team) {
+            element.textContent = value;
+            element.style.borderColor = team.color;
+            element.style.color = '#fff';
+            element.classList.remove('out-anim');
+            void element.offsetWidth;
+            element.style.transform = 'scale(1.1)';
+            setTimeout(() => element.style.transform = 'scale(1)', 150);
+        }
+
+        function handleScore(pVal, cVal) {
+            if (isPlayerBatting) {
+                playerScore += pVal;
+                playerScoreEl.textContent = playerScore;
+                commentaryEl.textContent = `${playerTeam.name} hits a ${pVal}!`;
+                if (isSecondInnings && target !== null && playerScore >= target) {
+                    showModal("VICTORY!", `${playerTeam.name} Chased the Target!`, true, "#4cd137");
+                }
+            } else {
+                computerScore += cVal;
+                computerScoreEl.textContent = computerScore;
+                commentaryEl.textContent = `${cpuTeam.name} hits a ${cVal}.`;
+                if (isSecondInnings && target !== null && computerScore >= target) {
+                    showModal("DEFEAT", `${cpuTeam.name} Chased the Target!`, true, "#ff4757");
+                }
+            }
+        }
+
+        function handleWicket(val) {
+            commentaryEl.textContent = `WICKET! Both showed ${val}.`;
+            playerHandEl.classList.add('out-anim');
+            computerHandEl.classList.add('out-anim');
+
+
+            const overlay = document.getElementById('wicketOverlay');
+            overlay.style.display = 'flex';
+
+
+
+            setTimeout(() => {
+                overlay.style.display = 'none';
+
+                if (!isSecondInnings) {
+
+                    const currentScore = isPlayerBatting ? playerScore : computerScore;
+                    const battingTeam = isPlayerBatting ? playerTeam.name : cpuTeam.name;
+                    const chasingTeam = isPlayerBatting ? cpuTeam.name : playerTeam.name;
+                    const targetToSet = currentScore + 1;
+
+                    showModal("INNINGS BREAK", `${battingTeam} All Out for ${currentScore}.\n${chasingTeam} needs ${targetToSet} runs to win`, false, "#ff4757");
+                } else {
+                    checkWinner();
+                }
+            }, 2000);
+        }
+
+        function startSecondInnings() {
+            isSecondInnings = true;
+            target = (isPlayerBatting ? playerScore : computerScore) + 1;
+
+            isPlayerBatting = !isPlayerBatting;
+
+
+            playerHandEl.textContent = '-';
+            computerHandEl.textContent = '-';
+
+            document.getElementById('targetScore').textContent = target;
+            document.getElementById('targetBox').style.opacity = "1";
+
+            updateStatus();
+            commentaryEl.textContent = "Second Innings Starts!";
+        }
+
+        function checkWinner() {
+            const chasingTeam = isPlayerBatting ? playerTeam.name : cpuTeam.name;
+            const chasingScore = isPlayerBatting ? playerScore : computerScore;
+
+            if (chasingScore < target) {
+                const winner = isPlayerBatting ? cpuTeam.name : playerTeam.name;
+                const diff = target - chasingScore - 1;
+                const color = isPlayerBatting ? "#ff4757" : "#4cd137";
+                const title = isPlayerBatting ? "DEFEAT" : "VICTORY!";
+
+                showModal(title, `${winner} Won by ${diff} runs!`, true, color);
+            } else {
+                showModal("DRAW", "It's a Tie!", true, "#ffd700");
+            }
+        }
+
+        function showModal(titleText, msg, isGameEnd, color) {
+            isGameOver = isGameEnd;
+            modal.style.display = 'flex';
+
+            // Apply Victory/Defeat Dynamic Styles
+            const modalContent = modal.querySelector('.modal-content');
+            modalContent.classList.remove('victory', 'defeat');
+
+            if (titleText.includes("VICTORY")) {
+                modalContent.classList.add('victory');
+            } else if (titleText.includes("DEFEAT")) {
+                modalContent.classList.add('defeat');
+            }
+
+            const title = document.getElementById('modalTitle');
+            const btn = modal.querySelector('.btn-restart');
+
+            title.textContent = titleText;
+            title.style.color = color;
+            document.getElementById('modalMessage').innerText = msg;
+
+            if (isGameEnd) {
+                btn.textContent = "New Match";
+                btn.onclick = () => location.reload();
+            } else {
+                btn.textContent = "Start 2nd Innings";
+                btn.onclick = () => {
+                    modal.style.display = 'none';
+                    startSecondInnings();
+                };
+            }
+        }
+
+    </script>
+</body>
+
+</html>
