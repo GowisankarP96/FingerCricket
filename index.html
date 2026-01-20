@@ -199,7 +199,6 @@
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
         }
 
-        /* NEW LOGO STYLES */
 
         .team-grid {
             display: grid;
@@ -1009,7 +1008,7 @@
                 cpuCard.style.boxShadow = `0 0 20px ${cpuTeam.color}`;
 
                 statusText.innerText = "Team Found!";
-                statusText.className = "status-pop"; // Add animation class
+                statusText.className = "status-pop"; 
                 statusText.style.color = "#4cd137";
                 statusText.style.fontWeight = "bold";
                 statusText.style.fontSize = "1.2rem";
@@ -1071,7 +1070,7 @@
                         const cpuDecision = Math.random() > 0.5 ? 'BAT' : 'BOWL';
                         resultMsg.innerText += `\n${cpuTeam.name} chose to ${cpuDecision === 'BAT' ? 'Bat' : 'Bowl'} first.`;
 
-                        // Wait for 3 seconds so user can read the message
+                        
                         setTimeout(() => {
                             if (cpuDecision === 'BAT') {
                                 startGame(false);
@@ -1233,7 +1232,7 @@
             isGameOver = isGameEnd;
             modal.style.display = 'flex';
 
-            // Apply Victory/Defeat Dynamic Styles
+            
             const modalContent = modal.querySelector('.modal-content');
             modalContent.classList.remove('victory', 'defeat');
 
